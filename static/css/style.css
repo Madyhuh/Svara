@@ -530,6 +530,89 @@ h1, h2, h3, h4 {
   transition: width 0.15s ease-out;
 }
 
+/* Practice Studio Components */
+.practice-target-card {
+  background: var(--parchment-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-editorial);
+  margin-bottom: 24px;
+}
+
+.practice-target-selector {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.practice-target-selector .target-sign-btn {
+  min-width: 60px;
+}
+
+.practice-target-detail {
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--warm-parchment);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.practice-target-title {
+  color: var(--primary-navy);
+  font-size: 16px;
+}
+
+.practice-target-desc {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  margin: 8px 0 0;
+}
+
+.practice-live-strip {
+  padding: 16px;
+  background: #111A26;
+  color: #F7F4EB;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.practice-eval-label {
+  font-size: 11px;
+  color: #8A98A8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.practice-eval-prediction {
+  font-size: 24px;
+  font-weight: 800;
+  color: #FBCF84;
+}
+
+.practice-eval-confidence {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.practice-badge-success {
+  color: #1B7A4E !important;
+}
+
+.practice-badge-warn {
+  color: #FBCF84 !important;
+}
+
+.practice-badge-neutral {
+  color: #8A98A8 !important;
+}
+
+.btn-toggle-cam {
+  font-size: 12px;
+  padding: 4px 10px;
+}
+
 .recognized-buffer-tape {
   margin-top: 24px;
   padding-top: 20px;
@@ -831,33 +914,27 @@ h1, h2, h3, h4 {
     gap: 28px;
   }
 
+  .header-container {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
   .site-nav {
-    display: none;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    gap: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
   }
 
   .site-header {
-    padding: 8px 0;
-  }
-
-  .mobile-menu-toggle {
-    display: block;
-    background: transparent;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    color: var(--primary-navy);
-  }
-
-  .mobile-nav-drawer {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 16px 24px 20px;
-    background: var(--warm-parchment);
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 4px 0;
   }
 
   .camera-feed-box {
-    aspect-ratio: 3 / 4; /* Portrait optimization for handheld smartphones */
+    aspect-ratio: 4 / 3;
+    max-height: 70vh;
   }
 }

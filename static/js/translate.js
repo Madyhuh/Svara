@@ -75,7 +75,7 @@ function displayCurrentFrame() {
   if (current.is_verified) {
     stageFlagContainer.innerHTML = '<span class="sign-verification-flag flag-verified">✓ Verified Sign Demonstration</span>';
   } else {
-    stageFlagContainer.innerHTML = '<span class="sign-verification-flag flag-unsupported">⚠ Pending Verification / Extensible</span>';
+    stageFlagContainer.innerHTML = '<span class="sign-verification-flag flag-unsupported">⚠ Sign Demonstration in Development</span>';
   }
 
   stageDescription.textContent = current.description || '';

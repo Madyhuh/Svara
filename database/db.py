@@ -19,6 +19,16 @@ def init_db():
     DB_PATH.parent.mkdir(exist_ok=True, parents=True)
     with get_connection() as conn:
         cursor = conn.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS languages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT UNIQUE NOT NULL,
+                name TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active',
+                hands_required INTEGER NOT NULL DEFAULT 1,
+                description TEXT
+            )
+        """)
 
         # Check and migrate languages table if needed
         cursor.execute("PRAGMA table_info(languages)")
@@ -68,9 +78,11 @@ def init_db():
                 subtitle TEXT,
                 summary TEXT,
                 target_signs TEXT,
-                FOREIGN KEY (language_code) REFERENCES languages(code) ON DELETE CASCADE
+                FOREIGN KEY (language_code) REFERENCES languages(code) ON DELETE CASCADE,
+                UNIQUE (language_code, unit_number, order_index)
             )
         """)
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_lessons_unique ON lessons(language_code, unit_number, order_index)")
 
         # 5. Lesson Progress
         cursor.execute("""
@@ -94,9 +106,11 @@ def init_db():
                 options_json TEXT NOT NULL,
                 correct_answer TEXT NOT NULL,
                 explanation TEXT,
-                FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL
+                FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL,
+                UNIQUE (question)
             )
         """)
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_quizzes_unique ON quizzes(question)")
 
         # 7. Quiz Attempts
         cursor.execute("""
@@ -151,16 +165,16 @@ def seed_database():
 
         # Languages
         languages = [
-            ("ASL", "American Sign Language", "active", 1, "Supported by live student model (Letters A, B, L)."),
-            ("ISL", "Indian Sign Language", "extensible", 2, "Architecture in place; awaits two-hand training data."),
-            ("BSL", "British Sign Language", "extensible", 2, "Architecture in place; two-hand grammar extensible.")
+            ("ASL", "American Sign Language", "active", 1, "ASL static alphabet recognition model."),
+            ("ISL", "Indian Sign Language", "extensible", 2, "Recognition currently unavailable for this language."),
+            ("BSL", "British Sign Language", "extensible", 2, "Recognition currently unavailable for this language.")
         ]
         cursor.executemany("""
-            INSERT OR REPLACE INTO languages (code, name, status, hands_required, description)
+            INSERT OR IGNORE INTO languages (code, name, status, hands_required, description)
             VALUES (?, ?, ?, ?, ?)
         """, languages)
 
-        # Verified Signs for ASL (A, B, L are verified with our model, others marked placeholder)
+        # Verified Signs for ASL
         asl_signs = [
             ("ASL", "A", "alphabet", "Fist upright, thumb resting flat against the side of the index finger.", "1. Make a relaxed fist.\n2. Keep your thumb straight beside your index finger.\n3. Face palm forward.", 1, None),
             ("ASL", "B", "alphabet", "Open palm with four fingers upright and joined; thumb folded across the palm.", "1. Hold 4 fingers straight together pointing up.\n2. Tuck your thumb flat across your palm.\n3. Face your palm forward.", 1, None),
@@ -171,7 +185,7 @@ def seed_database():
             ("ASL", "THANK YOU", "phrase", "Fingertips touch the chin and move forward and down toward the person.", "Move flat hand from chin forward.", 0, None)
         ]
         cursor.executemany("""
-            INSERT OR REPLACE INTO signs (language_code, label, category, description, steps, is_verified, media_url)
+            INSERT OR IGNORE INTO signs (language_code, label, category, description, steps, is_verified, media_url)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, asl_signs)
 
@@ -180,7 +194,7 @@ def seed_database():
             ("ASL", 1, 1, "ASL Foundations: The Handshape A", "Discover fist alignment and thumb placement", "Master the letter A — the cornerstone of manual fingerspelling.", "A"),
             ("ASL", 1, 2, "Open Hand: Mastering B", "Straight fingers and tucking the thumb", "Learn letter B with clean finger extension and palm discipline.", "B"),
             ("ASL", 1, 3, "The Right Angle: Letter L", "Distinct thumb-index perpendicular formation", "Learn letter L, recognizable for its sharp geometry and wide usage.", "L"),
-            ("ASL", 2, 1, "Contrast Practice: A, B, and L", "Transition smoothly between the three shapes", "Practice fluid motion between distinct fingerspelling states.", "A,B,L")
+            ("ASL", 2, 1, "Contrast Practice: Alphabet Transitions", "Transition smoothly between the distinct shapes", "Practice fluid motion between distinct fingerspelling states.", "A,B,L")
         ]
         for l in lessons:
             cursor.execute("""
@@ -203,9 +217,9 @@ def seed_database():
              "Held straight up and touching together",
              "ASL 'B' requires all four fingers to stand straight and joined together, with the thumb folded across the palm."),
             ("True or False: Svara's current recognition model actively supports British Sign Language (BSL).",
-             json.dumps(["False — BSL is extensible and pending 2-hand training data", "True — All 3 languages are currently classified"]),
-             "False — BSL is extensible and pending 2-hand training data",
-             "Svara's active classifier currently runs the student-trained ASL static model (A, B, L). ISL and BSL are extensible.")
+             json.dumps(["False — Recognition is currently unavailable for BSL", "True — All 3 languages are currently classified"]),
+             "False — Recognition is currently unavailable for BSL",
+             "Recognition is currently unavailable for British Sign Language.")
         ]
         for q in quizzes:
             cursor.execute("""

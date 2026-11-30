@@ -20,7 +20,7 @@
         <select id="language-select" style="background:#182536; color:#F7F4EB; border:1px solid rgba(255,255,255,0.15); border-radius:4px; padding:4px 8px; font-size:13px;">
           {% for lang in languages %}
             <option value="{{ lang.code }}" {% if lang.code == 'ASL' %}selected{% endif %}>
-              {{ lang.code }} - {{ lang.name }} {% if not lang.is_model_available %}(Extensible){% endif %}
+              {{ lang.code }} - {{ lang.name }}
             </option>
           {% endfor %}
         </select>
@@ -42,7 +42,7 @@
         <button id="btn-stop-camera" class="btn btn-secondary" style="font-size:13.5px; padding:8px 16px; color:#F7F4EB; border-color:rgba(255,255,255,0.2);">Deactivate</button>
       </div>
       <div style="font-size:12px; color:#8A98A8;">
-        Target: <strong id="lbl-active-targets" style="color:#FBCF84;">ASL: A, B, L</strong>
+        Target: <strong id="lbl-active-targets" style="color:#FBCF84;">ASL Alphabet</strong>
       </div>
     </div>
   </div>
@@ -91,8 +91,7 @@
 
     <!-- Model Transparency Note -->
     <div style="margin-top:24px; font-size:12px; color:var(--ink-light); line-height:1.5;">
-      <strong>Note:</strong> Predictions reflect actual evaluation from <code>models/asl_static.joblib</code> trained by the students. 
-      Only real evaluations with confidence &ge; 80% update the transcript.
+      <strong>Note:</strong> Predictions reflect real-time evaluation from the loaded ASL alphabet recognition model.
     </div>
   </div>
 
@@ -100,5 +99,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/vision.js') }}"></script>
 <script src="{{ url_for('static', filename='js/recognize.js') }}"></script>
 {% endblock %}

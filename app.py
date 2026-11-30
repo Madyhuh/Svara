@@ -267,39 +267,30 @@ def logout():
 
 @app.post("/api/recognize")
 def api_recognize():
-    """
-    Receives JSON:
-    {
-       "language": "ASL",
-       "hands": [ [ {x, y, z}, ... 21 points ] ]
-    }
-    Returns:
-    {
-       "language": "ASL",
-       "status": "recognized" | "unrecognized" | "no_hand" | "model_unavailable",
-       "prediction": "A" | null,
-       "confidence": 0.94 | null,
-       "hands_detected": 1
-    }
-    """
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Expected a JSON object"
+        }), 400
+
     language = data.get("language", "ASL")
     hands = data.get("hands", [])
 
-    result = adapter.predict(language=language, hands_data=hands)
+    if not isinstance(language, str):
+        return jsonify({
+            "error": "Invalid language"
+        }), 400
 
-    # If sign recognized and user authenticated, log to history and award practice activity
-    user_id = session.get("user_id")
-    if result["status"] == "recognized" and result.get("prediction"):
-        record_recognition(
-            user_id=user_id,
-            language_code=result["language"],
-            sign_label=result["prediction"],
-            confidence=result["confidence"],
-            status=result["status"]
-        )
-        if user_id:
-            record_activity(user_id, "practice_sign")
+    if not isinstance(hands, list) or len(hands) > 2:
+        return jsonify({
+            "error": "Invalid hand landmark data"
+        }), 400
+
+    result = adapter.predict(
+        language=language,
+        hands_data=hands
+    )
 
     return jsonify(result)
 
